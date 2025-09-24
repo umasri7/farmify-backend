@@ -1,0 +1,5 @@
+package farmify.repository;
+
+public interface ProductsRepository {
+
+}

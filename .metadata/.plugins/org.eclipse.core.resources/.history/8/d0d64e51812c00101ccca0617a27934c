@@ -1,0 +1,38 @@
+package farmify.controller;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import farmify.model.Order;
+import farmify.model.OrderService;
+
+@RestController
+@RequestMapping("/orders")
+public class OrderController {
+
+    @Autowired
+    private OrderService orderService;
+
+    @PostMapping("/create")
+    public ResponseEntity<String> createOrder(@RequestBody List<Order> orders) {
+        for (Order order : orders) {
+            order.setOrderDate(LocalDateTime.now());
+            orderService.saveOrder(order);
+        }
+        return ResponseEntity.ok("Order placed successfully.");
+    }
+
+    @GetMapping("/by-buyer/{email}")
+    public ResponseEntity<List<Order>> getOrders(@PathVariable String email) {
+        return ResponseEntity.ok(orderService.getOrdersByBuyer(email));
+    }
+}

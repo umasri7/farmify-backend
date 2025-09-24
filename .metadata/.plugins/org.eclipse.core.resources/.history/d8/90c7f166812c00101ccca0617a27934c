@@ -1,0 +1,25 @@
+package farmify.model;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import farmify.repository.WalletRepository;
+
+@Service
+public class WalletService {
+
+    @Autowired
+    private WalletRepository walletRepo;
+
+    public void creditToFarmer(String farmerEmail, double amount) {
+        Wallet wallet = walletRepo.findById(farmerEmail)
+            .orElse(new Wallet(farmerEmail, 0.0));
+        wallet.setBalance(wallet.getBalance() + amount);
+        walletRepo.save(wallet);
+    }
+
+    public Wallet getWallet(String email) {
+        return walletRepo.findById(email)
+            .orElse(new Wallet(email, 0.0));
+    }
+}

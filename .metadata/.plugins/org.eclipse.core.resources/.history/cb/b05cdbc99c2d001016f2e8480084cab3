@@ -1,0 +1,9 @@
+package farmify.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import farmify.model.FarmerWallet;
+
+public interface FarmerWalletRepository extends JpaRepository<FarmerWallet, String> {
+    FarmerWallet findByFarmerEmail(String farmerEmail); // Find wallet by farmer's email
+}

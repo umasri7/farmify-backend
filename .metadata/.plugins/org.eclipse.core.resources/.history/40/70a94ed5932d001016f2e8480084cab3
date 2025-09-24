@@ -1,0 +1,7 @@
+package farmify.repository;
+
+import farmify.model.FarmerWallet;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FarmerWalletRepository extends JpaRepository<FarmerWallet, String> {
+}

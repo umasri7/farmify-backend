@@ -1,0 +1,80 @@
+package farmify.model;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.google.gson.GsonBuilder;
+
+import farmify.repository.ProductsRepository;
+@Service
+public class ProductsManager 
+{
+	@Autowired
+	ProductsRepository JR;
+	
+	public String insertProducts(Products J) 
+	{
+		try
+		{
+			JR.save(J);
+			return "200:: new job added Successfully";
+		}
+		catch (Exception e) 
+		{
+			return "401::"+e.getMessage();
+			
+		}
+	}
+	public String readProducts()
+	{
+		try 
+		{
+			List<Products> productList=JR.findAll();
+			return new GsonBuilder().create().toJson(productList);
+			
+		} 
+		catch (Exception e) 
+		{
+			return "401::"+e.getMessage();
+		}
+	}
+	public String getProductDetailsbyId(Long id) 
+	{
+		try 
+		{
+			Products J=JR.findById(id).get();
+			return new GsonBuilder().create().toJson(J);
+		} 
+		catch (Exception e) 
+		{
+			return "401::"+e.getMessage();
+		}
+		
+	}
+	public String updateProduct(Products J)
+	{
+		try 
+		{
+			JR.save(J);
+			return "200::Job details are updated:";
+		} 
+		catch (Exception e) 
+		{
+			return "401::"+e.getMessage();
+		}
+	}
+	public String deleteProduct(Long id)
+	{
+		try 
+		{
+			JR.deleteById(id);
+			return "200::Job details are deleted:";
+		} 
+		catch (Exception e) 
+		{
+			return "401::"+e.getMessage();
+		}
+	}
+
+}

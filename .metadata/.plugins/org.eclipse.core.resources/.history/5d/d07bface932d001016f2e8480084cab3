@@ -1,0 +1,73 @@
+package farmify.model;
+
+import farmify.model.CartItem;
+import farmify.model.Products;
+import farmify.model.Order;
+import farmify.model.OrderRequestDTO;
+import farmify.repository.CartRepository;
+import farmify.repository.OrderRepository;
+import farmify.repository.ProductsRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+
+
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class OrderService {
+	
+	@Autowired
+	private CartRepository cartItemRepository;
+
+	@Autowired
+	private ProductsRepository productRepository;
+
+	@Autowired
+	private OrderRepository orderRepository;
+
+    @Transactional
+    public void placeOrder(OrderRequestDTO request) {
+        // The logic will now be wrapped in a transaction
+        List<CartItem> cartItems = cartItemRepository.findAllById(request.getCartItemIds());
+
+        List<Order> orders = cartItems.stream().map(cartItem -> {
+            Products product = productRepository.findById(cartItem.getProductId()).orElseThrow();
+
+            // Create an order from the cart item
+            Order order = new Order(
+                product.getId(),
+                product.getPname(),
+                cartItem.getQuantity(),
+                product.getPrice(),
+                cartItem.getBuyerEmail(),
+                product.getFarmerEmail(),
+                LocalDateTime.now(),
+                request.getShippingAddress(),
+                request.getPhoneNumber(),
+                request.getPaymentMode()
+            );
+
+            // Credit the farmer's wallet with the price of the product
+            String farmerEmail = product.getFarmerEmail();
+         // Ensure that product.getPrice() is cast to double if it's not already a double
+         // Convert the price from String to double using Double.parseDouble()
+            double productPrice = Double.parseDouble(product.getPrice()) * cartItem.getQuantity();
+            creditFarmerWallet(farmerEmail, productPrice);
+
+  // Credit the farmer's wallet
+
+            return order;
+        }).collect(Collectors.toList());
+
+        // Save the orders to the database
+        orderRepository.saveAll(orders);
+
+        // Optionally, clear the cart after placing the order
+        cartItemRepository.deleteAll(cartItems);
+    }
+}

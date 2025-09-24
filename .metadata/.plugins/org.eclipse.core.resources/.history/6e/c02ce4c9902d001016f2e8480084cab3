@@ -1,0 +1,38 @@
+package farmify.model;
+
+
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
+@Entity
+public class Wallet {
+
+    @Id
+    private String email; // Farmer's email as the primary key
+
+    private Double balance = 0.0;
+
+    public Wallet() {}
+
+    public Wallet(String email, Double balance) {
+        this.email = email;
+        this.balance = balance;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Double getBalance() {
+        return balance;
+    }
+
+    public void setBalance(Double balance) {
+        this.balance = balance;
+    }
+}

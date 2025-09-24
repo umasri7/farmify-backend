@@ -1,0 +1,28 @@
+package farmify.model;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import farmify.repository.OrderRepository;
+
+@Service
+public class OrderService {
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private WalletService walletService;
+
+    public Order saveOrder(Order order) {
+        Order saved = orderRepository.save(order);
+        walletService.creditToFarmer(order.getFarmerEmail(), order.getPrice());
+        return saved;
+    }
+
+    public List<Order> getOrdersByBuyer(String email) {
+        return orderRepository.findByBuyerEmail(email);
+    }
+}

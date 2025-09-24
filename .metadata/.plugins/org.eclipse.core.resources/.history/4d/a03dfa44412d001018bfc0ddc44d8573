@@ -1,0 +1,48 @@
+package farmify.controller;
+
+import farmify.model.CartItem;
+import farmify.model.Products;
+import farmify.model.Wallet;
+import farmify.repository.CartRepository;
+import farmify.repository.ProductsRepository;
+import farmify.repository.WalletRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/order")
+public class OrderController {
+
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private ProductsRepository productsRepository;
+
+    @Autowired
+    private WalletRepository walletRepository;
+
+    @PostMapping("/checkout")
+    public String checkout(@RequestParam String buyerEmail) {
+        List<CartItem> items = cartRepository.findByBuyerEmail(buyerEmail);
+
+        for (CartItem item : items) {
+            Products product = productsRepository.findById(item.getProductId()).orElse(null);
+            if (product == null) continue;
+
+            String farmerEmail = product.getFarmerEmail();
+            double amount = Double.parseDouble(product.getPrice()) * item.getQuantity();
+
+            Wallet wallet = walletRepository.findById(farmerEmail).orElse(new Wallet(farmerEmail, 0.0));
+            wallet.setBalance(wallet.getBalance() + amount);
+            walletRepository.save(wallet);
+        }
+
+        cartRepository.deleteAll(items); // Empty buyer's cart after checkout
+
+        return "Checkout successful! Amount credited to respective farmers.";
+    }
+}
